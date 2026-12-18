@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Домовой — статистика</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='statistics.css') }}">
+
+</head>
+
+<body>
+
+<header class="site-header">
+
+    <nav>
+
+        <a class="logo" href="/">
+            <span class="logo-icon">Д</span>
+            Домовой<span class="logo-dot">.</span>
+        </a>
+
+        <div class="nav-links">
+
+            <a href="/">Главная</a>
+            <a href="/moderation">Модерация отзывов</a>
+            <a class="nav-button" href="/desk">Личный кабинет</a>
+
+        </div>
+
+    </nav>
+
+</header>
+
+<main>
+
+    <div class="statistics-heading">
+
+        <div>
+            <h1>Статистика сервиса</h1>
+            <p>Анализ заявок и работы информационной системы</p>
+        </div>
+
+        <div class="profile-actions">
+
+            <a class="button {{ 'button-outline' if scope != 'demo' else '' }}"
+               href="/statistics?scope=demo">
+                Учебные данные
+            </a>
+
+            <a class="button {{ 'button-outline' if scope != 'real' else '' }}"
+               href="/statistics?scope=real">
+                Обычные заявки
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="statistics-grid">
+
+        <article class="card metric">
+            <p>Всего заявок</p>
+            <strong>{{ total }}</strong>
+        </article>
+
+        <article class="card metric">
+            <p>Выполнено</p>
+            <strong>{{ completed }}</strong>
+        </article>
+
+        <article class="card metric">
+            <p>В работе</p>
+            <strong>{{ active }}</strong>
+        </article>
+
+        <article class="card metric">
+            <p>Новые заявки</p>
+            <strong>{{ new }}</strong>
+        </article>
+
+        <article class="card metric">
+            <p>Доля выполненных</p>
+            <strong>{{ percent }}%</strong>
+        </article>
+
+        <article class="card metric">
+            <p>Клиентов / мастеров</p>
+            <strong>{{ clients }} / {{ workers }}</strong>
+            <small>Зарегистрированные аккаунты без учебных записей</small>
+        </article>
+
+    </div>
+
+    <div class="statistics-charts">
+
+        <section class="card">
+
+            <h2>Популярность услуг</h2>
+
+            {% for service in services %}
+
+                <div class="chart-row">
+
+                    <div class="chart-label">
+                        <span>{{ service.title }}</span>
+                        <strong>{{ service.amount }}</strong>
+                    </div>
+
+                    <progress value="{{ service.amount }}"
+                              max="{{ max_service }}">
+                    </progress>
+
+                </div>
+
+            {% else %}
+
+                <p>Нет заявок для отображения.</p>
+
+            {% endfor %}
+
+        </section>
+
+        <section class="card">
+
+            <h2>Динамика заявок</h2>
+
+            {% for item in months %}
+
+                <div class="chart-row">
+
+                    <div class="chart-label">
+
+                        <span>
+                            {{ item.month.strftime("%m.%Y") }}
+                        </span>
+
+                        <strong>{{ item.amount }}</strong>
+
+                    </div>
+
+                    <progress value="{{ item.amount }}"
+                              max="{{ max_month }}">
+                    </progress>
+
+                </div>
+
+            {% else %}
+
+                <p>Нет данных за выбранный период.</p>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+    <section class="card status-card">
+
+        <h2>Распределение по статусам</h2>
+
+        <div class="chart-row">
+
+            <div class="chart-label">
+                <span>Выполненные</span>
+                <strong>{{ completed }}</strong>
+            </div>
+
+            <progress class="completed"
+                      value="{{ completed }}"
+                      max="{{ total or 1 }}">
+            </progress>
+
+        </div>
+
+        <div class="chart-row">
+
+            <div class="chart-label">
+                <span>В работе</span>
+                <strong>{{ active }}</strong>
+            </div>
+
+            <progress class="active"
+                      value="{{ active }}"
+                      max="{{ total or 1 }}">
+            </progress>
+
+        </div>
+
+        <div class="chart-row">
+
+            <div class="chart-label">
+                <span>Новые</span>
+                <strong>{{ new }}</strong>
+            </div>
+
+            <progress class="new"
+                      value="{{ new }}"
+                      max="{{ total or 1 }}">
+            </progress>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <a class="logo" href="/">Домовой.</a>
+        <span>Аналитический модуль · Курсовой проект</span>
+    </div>
+</footer>
+
+</body>
+</html>

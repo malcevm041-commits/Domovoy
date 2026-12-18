@@ -1,0 +1,197 @@
+.hero-carousel {
+    position: relative;
+    min-height: 490px;
+    overflow: hidden;
+    background-image: none;
+    background-color: #c8d3c4;
+}
+
+.carousel-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.75s ease, visibility 0.75s;
+}
+
+.carousel-slide.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.carousel-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.carousel-slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        transparent 55%,
+        rgba(10, 25, 20, 0.7)
+    );
+    pointer-events: none;
+}
+
+.carousel-slide figcaption {
+    position: absolute;
+    z-index: 1;
+    left: 28px;
+    right: 28px;
+    bottom: 76px;
+    color: white;
+    font-size: 22px;
+    font-weight: 650;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+
+/* Стрелки переключения */
+
+.carousel-arrow {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    font-size: 19px;
+    background: rgba(15, 42, 33, 0.46);
+    backdrop-filter: blur(8px);
+    color: white;
+    cursor: pointer;
+}
+
+.carousel-arrow:hover {
+    background: #164b3c;
+}
+
+.carousel-prev {
+    left: 18px;
+}
+
+.carousel-next {
+    right: 18px;
+}
+
+
+/* Нижние индикаторы */
+
+.carousel-controls {
+    position: absolute;
+    z-index: 3;
+    bottom: 20px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.carousel-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 42, 33, 0.55);
+    padding: 5px 8px;
+    border-radius: 30px;
+    backdrop-filter: blur(10px);
+}
+
+.carousel-dot {
+    width: 30px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.carousel-dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 10px;
+    transition: width 0.3s, background 0.3s;
+}
+
+.carousel-dot.active::before {
+    width: 25px;
+    background: #f5b36c;
+}
+
+.carousel-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: rgba(15, 42, 33, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 50%;
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+}
+
+.carousel-toggle:hover {
+    background: #164b3c;
+}
+
+
+/* Кнопки появляются после загрузки JS */
+
+.hero-carousel:not(.is-ready) .carousel-arrow,
+.hero-carousel:not(.is-ready) .carousel-controls {
+    display: none;
+}
+
+
+/* Мобильная версия */
+
+@media (max-width: 700px) {
+
+    .hero-carousel {
+        min-height: 340px;
+    }
+
+    .carousel-slide figcaption {
+        font-size: 18px;
+        left: 20px;
+    }
+
+    .carousel-arrow {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+    }
+
+    .carousel-prev {
+        left: 12px;
+    }
+
+    .carousel-next {
+        right: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .carousel-slide {
+        transition: none;
+    }
+}

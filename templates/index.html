@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Домовой — домашний сервис</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='carousel.css') }}">
+
+    <script defer
+            src="{{ url_for('static', filename='carousel.js') }}">
+    </script>
+</head>
+
+<body>
+
+<header class="site-header">
+
+    <nav>
+
+        <a class="logo" href="/">
+            <span class="logo-icon">Д</span>
+            Домовой<span class="logo-dot">.</span>
+        </a>
+
+        <div class="nav-links">
+
+            <a href="#price">Услуги и цены</a>
+            <a href="/reviews">Отзывы</a>
+
+            {% if g.user %}
+
+                {% if g.user.role == "client" %}
+
+                    <a href="/tickets">Мои заявки</a>
+
+            {% elif g.user.role == "worker" %}
+
+    <a href="/work">Кабинет мастера</a>
+
+{% elif g.user.role == "admin" %}
+
+    <a href="/moderation">Модерация отзывов</a>
+<a href="/statistics">Статистика</a>
+
+{% endif %}
+
+                <a class="nav-button" href="/desk">
+                    Личный кабинет
+                </a>
+
+            {% else %}
+
+                <a href="/login">Войти</a>
+
+                <a class="nav-button" href="/register">
+                    Регистрация
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+</header>
+
+<main>
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <span class="eyebrow">
+                Домашний сервис
+            </span>
+
+            <h1>
+                Дом в порядке.<br>
+                <span>Вы спокойны.</span>
+            </h1>
+
+            <p>
+                Сантехнические и электрические работы
+                с выездом на дом. Выберите нужную услугу
+                и ознакомьтесь со стоимостью.
+            </p>
+
+            {% if g.user and g.user.role == "client" %}
+
+                <a class="button button-accent"
+                   href="/tickets/new">
+
+                    Вызвать мастера &rarr;
+
+                </a>
+
+            {% elif g.user and g.user.role == "worker" %}
+
+                <a class="button button-accent"
+                   href="/work">
+
+                    Перейти к заявкам &rarr;
+
+                </a>
+
+            {% else %}
+
+                <a class="button button-accent"
+                   href="#price">
+
+                    Выбрать услугу &rarr;
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <div class="hero-photo hero-carousel"
+             data-carousel
+             role="region"
+             aria-label="Фотографии услуг">
+
+            {% set photos = [
+                ("master.png", "Мастер с инструментами", "Мастер на выезде"),
+                ("plumber.png", "Ремонт кухонного смесителя", "Сантехнические работы"),
+                ("electrician.png", "Установка розетки", "Электромонтажные работы"),
+                ("pipes.png", "Ремонт труб под раковиной", "Устранение поломок"),
+                ("lighting.png", "Монтаж светильника", "Установка освещения")
+            ] %}
+
+            {% for file, alt, title in photos %}
+
+                <figure class="carousel-slide {{ 'active' if loop.first else '' }}"
+                        aria-hidden="{{ 'false' if loop.first else 'true' }}">
+
+                    <img src="{{ url_for('static', filename=file) }}"
+                         alt="{{ alt }}">
+
+                    <figcaption>{{ title }}</figcaption>
+
+                </figure>
+
+            {% endfor %}
+
+            <button type="button"
+                    class="carousel-arrow carousel-prev"
+                    aria-label="Предыдущая фотография">
+
+                &#10094;
+
+            </button>
+
+            <button type="button"
+                    class="carousel-arrow carousel-next"
+                    aria-label="Следующая фотография">
+
+                &#10095;
+
+            </button>
+
+            <div class="carousel-controls">
+
+                <div class="carousel-dots">
+
+                    {% for photo in photos %}
+
+                        <button type="button"
+                                class="carousel-dot {{ 'active' if loop.first else '' }}"
+                                aria-label="Фотография {{ loop.index }}"
+                                {% if loop.first %}
+                                    aria-current="true"
+                                {% endif %}>
+
+                        </button>
+
+                    {% endfor %}
+
+                </div>
+
+                <button type="button"
+                        class="carousel-toggle"
+                        aria-label="Приостановить автопрокрутку">
+
+                    II
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section id="price" class="price-section">
+
+        <div class="section-heading">
+
+            <h2>Услуги и цены</h2>
+
+            <p>
+                Выберите вид работ, который вам необходим.
+            </p>
+
+        </div>
+
+        <div class="catalog">
+
+            {% for trade in ["Сантехник", "Электрик"] %}
+
+                <section class="card service-card">
+
+                    <div class="service-heading">
+
+                        <div class="trade-icon">
+
+                            {{ "🔧" if trade == "Сантехник" else "⚡" }}
+
+                        </div>
+
+                        <div>
+
+                            <h3>{{ trade }}</h3>
+
+                            <p>
+                                {{ "Сантехнические работы"
+                                if trade == "Сантехник"
+                                else "Электромонтажные работы" }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    {% for service in services if service.trade == trade %}
+
+                        {% if not g.user or g.user.role == "client" %}
+
+                            <a class="service service-link"
+                               href="{{ url_for('tickets.create_ticket', service_id=service.id) if g.user else url_for('auth.login') }}">
+
+                                <span>
+                                    {{ service.title }}
+                                </span>
+
+                                <strong>
+
+                                    от {{ service.price }} ₽
+
+                                    <span class="service-arrow"
+                                          aria-hidden="true">
+
+                                        &rarr;
+
+                                    </span>
+
+                                </strong>
+
+                            </a>
+
+                        {% else %}
+
+                            <div class="service">
+
+                                <span>
+                                    {{ service.title }}
+                                </span>
+
+                                <strong>
+                                    от {{ service.price }} ₽
+                                </strong>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </section>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="info-panel">
+
+        <div>
+
+            {% if g.user and g.user.role == "client" %}
+
+                <h2>Ваши заявки</h2>
+
+                <p>
+                    Просматривайте историю обращений
+                    и проверяйте статус заявок.
+                </p>
+
+            {% elif g.user and g.user.role == "worker" %}
+
+                <h2>Рабочий кабинет мастера</h2>
+
+                <p>
+                    Принимайте новые заявки,
+                    просматривайте активные обращения
+                    и отмечайте выполненные работы.
+                </p>
+
+            {% else %}
+
+                <h2>Ваш личный кабинет</h2>
+
+                <p>
+                    Войдите в аккаунт или зарегистрируйтесь
+                    в сервисе «Домовой».
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        {% if g.user and g.user.role == "client" %}
+
+            <a class="button" href="/tickets">
+
+                Мои заявки &rarr;
+
+            </a>
+
+        {% elif g.user and g.user.role == "worker" %}
+
+            <a class="button" href="/work">
+
+                Кабинет мастера &rarr;
+
+            </a>
+
+        {% elif g.user %}
+
+            <a class="button" href="/desk">
+
+                Открыть кабинет &rarr;
+
+            </a>
+
+        {% else %}
+
+            <a class="button" href="/register">
+
+                Создать аккаунт &rarr;
+
+            </a>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+
+    <div class="footer-inner">
+
+        <a class="logo" href="/">Домовой.</a>
+
+        <span>
+            Сервис бытовых услуг · Курсовой проект
+        </span>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

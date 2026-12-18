@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Домовой — аккаунт</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+{% macro csrf() %}
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+{% endmacro %}
+
+{% macro profile_fields() %}
+
+    <div class="form-row">
+        <div class="field">
+            <label for="first_name">Имя</label>
+
+            <input type="text" id="first_name"
+                   name="first_name"
+                   placeholder="Как вас зовут?"
+                   maxlength="60"
+                   autocomplete="given-name" required>
+        </div>
+
+        <div class="field">
+            <label for="last_name">Фамилия</label>
+
+            <input type="text" id="last_name"
+                   name="last_name"
+                   placeholder="Ваша фамилия"
+                   maxlength="60"
+                   autocomplete="family-name" required>
+        </div>
+    </div>
+
+{% endmacro %}
+
+<header class="site-header">
+    <nav>
+        <a class="logo" href="/">
+            <span class="logo-icon">Д</span>
+            Домовой<span class="logo-dot">.</span>
+        </a>
+
+        <a class="back-link" href="/">
+            &larr; На главную
+        </a>
+    </nav>
+</header>
+
+<main class="auth-main">
+
+    {% if mode == "desk" %}
+
+        <section class="card profile-card">
+
+            {% for message in get_flashed_messages() %}
+                <p class="notice">{{ message }}</p>
+            {% endfor %}
+
+            <div class="profile-header">
+
+                <div class="avatar">
+                    {{ g.user.name[0] | upper }}
+                </div>
+
+                <div>
+                    <h2>Личный кабинет</h2>
+
+                    {% if profile %}
+                        <p>
+                            {{ profile.first_name }}
+                            {{ profile.last_name }}
+                        </p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="profile-data">
+
+                <div class="data-row">
+                    <span>Логин</span>
+                    <strong>{{ g.user.name }}</strong>
+                </div>
+
+                <div class="data-row">
+                    <span>Роль</span>
+                    <strong class="role-badge">{{ role }}</strong>
+                </div>
+
+            </div>
+
+            {% if not profile %}
+
+                <h3>Заполнение профиля</h3>
+
+                <form method="post" action="/profile">
+
+                    {{ csrf() }}
+                    {{ profile_fields() }}
+
+                    <button class="button" type="submit">
+                        Сохранить
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+            <div class="profile-actions">
+
+                <a class="button" href="/">
+                    На главную
+                </a>
+
+                <form method="post" action="/logout">
+
+                    {{ csrf() }}
+
+                    <button class="button button-outline"
+                            type="submit">
+                        Выйти
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    {% else %}
+
+        <section class="auth-layout">
+
+            <div class="auth-photo auth-brand">
+
+    <div class="auth-brand-logo">
+
+        <span class="logo-icon" aria-hidden="true">Д</span>
+
+        <div class="auth-brand-name">
+            Домовой<span>.</span>
+        </div>
+
+    </div>
+
+</div>
+
+            <div class="auth-card">
+
+                <span class="eyebrow">Домовой / Аккаунт</span>
+
+                <h2>
+                    {{ "Создать аккаунт"
+                    if mode == "register"
+                    else "С возвращением!" }}
+                </h2>
+
+                <p class="auth-description">
+                    {{ "Зарегистрируйтесь в сервисе"
+                    if mode == "register"
+                    else "Войдите в свой аккаунт" }}
+                </p>
+
+                {% for message in get_flashed_messages() %}
+                    <p class="notice">{{ message }}</p>
+                {% endfor %}
+
+                <form method="post">
+
+                    {{ csrf() }}
+
+                    {% if mode == "register" %}
+                        {{ profile_fields() }}
+                    {% endif %}
+
+                    <div class="field">
+
+                        <label for="name">Логин</label>
+
+                        <input type="text" id="name"
+                               name="name"
+                               placeholder="Ваш логин"
+                               minlength="3" maxlength="32"
+                               autocomplete="username"
+                               required>
+
+                        {% if mode == "register" %}
+                            <small>
+                                Буквы, цифры, дефис или подчёркивание.
+                            </small>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="password">Пароль</label>
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               placeholder="Ваш пароль"
+                               minlength="10" maxlength="128"
+                               autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+                               required>
+
+                        {% if mode == "register" %}
+                            <small>Минимум 10 символов.</small>
+                        {% endif %}
+
+                    </div>
+
+                    <button class="button button-full"
+                            type="submit">
+
+                        {{ "Зарегистрироваться"
+                        if mode == "register"
+                        else "Войти" }}
+
+                    </button>
+
+                </form>
+
+                <div class="auth-bottom">
+
+                    {% if mode == "register" %}
+                        Уже есть аккаунт?
+                        <a href="/login">Войти</a>
+                    {% else %}
+                        Нет аккаунта?
+                        <a href="/register">Зарегистрироваться</a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

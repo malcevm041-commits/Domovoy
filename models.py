@@ -12,6 +12,7 @@ def now():
 class Account(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(32), unique=True, nullable=False)
+    profile = db.Column(db.LargeBinary, nullable=True)
     password = db.Column(db.Text, nullable=False)
     role = db.Column(db.String(16), nullable=False, default="client")
     trade = db.Column(db.String(24))

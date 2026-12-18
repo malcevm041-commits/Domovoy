@@ -1,0 +1,133 @@
+.statistics-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.statistics-heading h1 {
+    font-size: 36px;
+    margin-bottom: 8px;
+    letter-spacing: -1px;
+}
+
+.statistics-heading p {
+    margin-bottom: 0;
+}
+
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.metric {
+    border-top: 4px solid #164b3c;
+}
+
+.metric p {
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.metric strong {
+    display: block;
+    font-size: 36px;
+    font-weight: 750;
+    color: #164b3c;
+}
+
+.statistics-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.statistics-charts h2,
+.status-card h2 {
+    font-size: 23px;
+    margin-bottom: 25px;
+}
+
+.chart-row {
+    margin-bottom: 20px;
+}
+
+.chart-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+progress {
+    appearance: none;
+    width: 100%;
+    height: 13px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #e5ede3;
+}
+
+progress::-webkit-progress-bar {
+    background: #e5ede3;
+    border-radius: 20px;
+}
+
+progress::-webkit-progress-value {
+    background: #32765e;
+    border-radius: 20px;
+}
+
+progress::-moz-progress-bar {
+    background: #32765e;
+    border-radius: 20px;
+}
+
+progress.active::-webkit-progress-value {
+    background: #e6a14e;
+}
+
+progress.new::-webkit-progress-value {
+    background: #7195bc;
+}
+
+progress.active::-moz-progress-bar {
+    background: #e6a14e;
+}
+
+progress.new::-moz-progress-bar {
+    background: #7195bc;
+}
+
+.status-card {
+    margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+
+    .statistics-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .statistics-charts {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+
+    .statistics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .statistics-heading h1 {
+        font-size: 28px;
+    }
+}

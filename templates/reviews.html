@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Домовой — отзывы</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='tickets.css') }}">
+
+</head>
+
+<body>
+
+<header class="site-header">
+
+    <nav>
+
+        <a class="logo" href="/">
+            <span class="logo-icon">Д</span>
+            Домовой<span class="logo-dot">.</span>
+        </a>
+
+        <div class="nav-links">
+
+            <a href="/">На главную</a>
+
+            {% if g.user %}
+
+                <a class="nav-button" href="/desk">
+                    Личный кабинет
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+</header>
+
+<main class="tickets-page">
+
+    {% for message in get_flashed_messages() %}
+        <p class="notice">{{ message }}</p>
+    {% endfor %}
+
+    {% if mode == "new" %}
+
+        <section class="card ticket-form-card">
+
+            <a class="back-link"
+               href="/tickets/{{ ticket.id }}">
+
+                &larr; Вернуться к заявке
+
+            </a>
+
+            <h1>Оценить работу</h1>
+
+            <p>{{ ticket.service.title }}</p>
+
+            {% if existing %}
+
+                <span class="role-badge">
+                    {{ existing.state }}
+                </span>
+
+                <dl class="ticket-details">
+
+                    <dt>Оценка</dt>
+                    <dd>{{ existing.score }} из 5</dd>
+
+                    <dt>Ваш отзыв</dt>
+                    <dd>{{ existing.body }}</dd>
+
+                </dl>
+
+            {% else %}
+
+                {% if error %}
+
+                    <p class="notice" role="alert">
+                        {{ error }}
+                    </p>
+
+                {% endif %}
+
+                <form method="post">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="field">
+
+                        <label for="score">
+                            Ваша оценка
+                        </label>
+
+                        <select id="score"
+                                name="score" required>
+
+                            {% for n in [5, 4, 3, 2, 1] %}
+
+                                <option value="{{ n }}"
+                                        {% if score == n %}
+                                            selected
+                                        {% endif %}>
+
+                                    {{ n }} из 5
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="body">
+                            Ваш отзыв
+                        </label>
+
+                        <textarea id="body"
+                                  name="body"
+                                  rows="5"
+                                  minlength="5"
+                                  maxlength="600"
+                                  required>{{ body }}</textarea>
+
+                    </div>
+
+                    <p class="privacy-note">
+
+                        Не указывайте в отзыве адрес,
+                        телефон и другие персональные данные.
+                        Отзыв появится после проверки
+                        администратором.
+
+                    </p>
+
+                    <button class="button button-full"
+                            type="submit">
+
+                        Отправить отзыв
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </section>
+
+    {% else %}
+
+        <div class="tickets-heading">
+
+            <div>
+
+                <h1>
+                    {{ "Модерация отзывов"
+                    if mode == "admin"
+                    else "Отзывы клиентов" }}
+                </h1>
+
+            </div>
+
+        </div>
+
+        {% if mode == "admin" %}
+
+            <div class="profile-actions">
+
+                <a class="button {{ 'button-outline' if state != 'pending' else '' }}"
+                   href="/moderation?state=pending">
+
+                    На проверке
+
+                </a>
+
+                <a class="button {{ 'button-outline' if state != 'approved' else '' }}"
+                   href="/moderation?state=approved">
+
+                    Опубликованные
+
+                </a>
+
+                <a class="button {{ 'button-outline' if state != 'rejected' else '' }}"
+                   href="/moderation?state=rejected">
+
+                    Отклонённые
+
+                </a>
+
+            </div>
+
+            <br>
+
+        {% endif %}
+
+        {% for review in pagination.items %}
+
+            <article class="card">
+
+                <h3>{{ review.ticket.service.title }}</h3>
+
+                <p>
+
+                    <strong>
+                        {{ "★" * review.score }}{{ "☆" * (5 - review.score) }}
+                    </strong>
+
+                    {{ review.score }} из 5
+
+                </p>
+
+                <dl class="ticket-details">
+
+                    <dt>Отзыв</dt>
+
+                    <dd>{{ review.body }}</dd>
+
+                </dl>
+
+                {% if mode == "admin" %}
+
+                    <p>Заявка №{{ review.ticket_id }}</p>
+
+                    <span class="role-badge">
+                        {{ review.state }}
+                    </span>
+
+                    {% if review.state == "На проверке" %}
+
+                        <form class="profile-actions"
+                              method="post"
+                              action="{{ url_for('reviews.moderate_review', ticket_id=review.ticket_id) }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button class="button"
+                                    type="submit"
+                                    name="decision"
+                                    value="approved">
+
+                                Опубликовать
+
+                            </button>
+
+                            <button class="button button-outline"
+                                    type="submit"
+                                    name="decision"
+                                    value="rejected">
+
+                                Отклонить
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </article>
+
+            <br>
+
+        {% else %}
+
+            <section class="card empty-tickets">
+
+                <h2>Пока нет отзывов</h2>
+
+            </section>
+
+        {% endfor %}
+
+        <div class="ticket-pagination">
+
+            {% set endpoint = "reviews.moderation" if mode == "admin" else "reviews.public_reviews" %}
+
+            {% if pagination.has_prev %}
+
+                <a href="{{ url_for(endpoint, page=pagination.prev_num, state=state if mode == 'admin' else None) }}">
+                    &larr; Назад
+                </a>
+
+            {% endif %}
+
+            {% if pagination.has_next %}
+
+                <a href="{{ url_for(endpoint, page=pagination.next_num, state=state if mode == 'admin' else None) }}">
+                    Далее &rarr;
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

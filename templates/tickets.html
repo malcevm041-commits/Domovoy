@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Домовой — заявки</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='tickets.css') }}">
+</head>
+
+<body>
+
+<header class="site-header">
+    <nav>
+        <a class="logo" href="/">
+            <span class="logo-icon">Д</span>
+            Домовой<span class="logo-dot">.</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/tickets">Мои заявки</a>
+
+            <a class="nav-button" href="/desk">
+                Личный кабинет
+            </a>
+        </div>
+    </nav>
+</header>
+
+<main class="tickets-page">
+
+    {% for message in get_flashed_messages() %}
+        <p class="ticket-success">{{ message }}</p>
+    {% endfor %}
+
+    {% if mode == "new" %}
+
+        <section class="card ticket-form-card">
+
+            <a class="back-link" href="/tickets">
+                &larr; Мои заявки
+            </a>
+
+            <h1>Вызвать мастера</h1>
+
+            <p>
+                Выберите услугу и расскажите, что произошло.
+            </p>
+
+            {% if error %}
+                <p class="notice" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <form method="post">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="field">
+
+                    <label for="service_id">Услуга</label>
+
+                    <select id="service_id"
+                            name="service_id" required>
+
+                        <option value="">Выберите услугу</option>
+
+                        {% for service in services %}
+
+                            <option value="{{ service.id }}"
+                                    {% if selected_id == service.id %}
+                                        selected
+                                    {% endif %}>
+
+                                {{ service.title }} —
+                                от {{ service.price }} ₽
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="address">Адрес выезда</label>
+
+                    <input type="text"
+                           id="address"
+                           name="address"
+                           placeholder="Город, улица, дом, квартира"
+                           minlength="5"
+                           maxlength="250"
+                           value="{{ form.address }}"
+                           required>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="phone">Контактный телефон</label>
+
+                    <input type="tel"
+                           id="phone"
+                           name="phone"
+                           placeholder="+7 (___) ___-__-__"
+                           minlength="10"
+                           maxlength="25"
+                           value="{{ form.phone }}"
+                           required>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="issue">Описание проблемы</label>
+
+                    <textarea id="issue"
+                              name="issue"
+                              rows="5"
+                              minlength="5"
+                              maxlength="1000"
+                              placeholder="Опишите, что нужно починить"
+                              required>{{ form.issue }}</textarea>
+
+                </div>
+
+                <p class="privacy-note">
+                    Адрес, телефон и описание хранятся
+                    в зашифрованном виде.
+                </p>
+
+                <button class="button button-full" type="submit">
+                    Отправить заявку
+                </button>
+
+            </form>
+
+        </section>
+
+    {% elif mode == "list" %}
+
+        <div class="tickets-heading">
+
+            <div>
+                <h1>Мои заявки</h1>
+                <p>История ваших обращений в сервис.</p>
+            </div>
+
+            <a class="button" href="/tickets/new">
+                + Новая заявка
+            </a>
+
+        </div>
+
+        {% for ticket in pagination.items %}
+
+            <article class="card ticket-item">
+
+                <div>
+
+                    <span class="ticket-number">
+                        Заявка №{{ ticket.id }}
+                    </span>
+
+                    <h3>{{ ticket.service.title }}</h3>
+
+                    <p>
+                        {{ ticket.created.strftime("%d.%m.%Y %H:%M") }} UTC
+                    </p>
+
+                </div>
+
+                <div class="ticket-item-actions">
+
+                    <span class="role-badge">
+                        {{ ticket.status }}
+                    </span>
+
+                    <a class="button button-outline"
+                       href="{{ url_for('tickets.ticket_detail', ticket_id=ticket.id) }}">
+
+                        Подробнее &rarr;
+
+                    </a>
+
+                </div>
+
+            </article>
+
+        {% else %}
+
+            <section class="card empty-tickets">
+
+                <h2>Пока нет заявок</h2>
+
+                <p>
+                    Создайте первую заявку на вызов мастера.
+                </p>
+
+                <a class="button" href="/tickets/new">
+                    Вызвать мастера
+                </a>
+
+            </section>
+
+        {% endfor %}
+
+        <div class="ticket-pagination">
+
+            {% if pagination.has_prev %}
+
+                <a href="{{ url_for('tickets.my_tickets', page=pagination.prev_num) }}">
+                    &larr; Назад
+                </a>
+
+            {% endif %}
+
+            {% if pagination.has_next %}
+
+                <a href="{{ url_for('tickets.my_tickets', page=pagination.next_num) }}">
+                    Далее &rarr;
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <section class="card ticket-form-card">
+
+            <a class="back-link" href="/tickets">
+                &larr; Мои заявки
+            </a>
+
+            <h1>Заявка №{{ ticket.id }}</h1>
+
+            <span class="role-badge">
+                {{ ticket.status }}
+            </span>
+
+            <dl class="ticket-details">
+
+                <dt>Услуга</dt>
+                <dd>{{ ticket.service.title }}</dd>
+
+                <dt>Ориентировочная стоимость</dt>
+                <dd>от {{ ticket.service.price }} ₽</dd>
+
+                <dt>Адрес</dt>
+                <dd>{{ data.address }}</dd>
+
+                <dt>Телефон</dt>
+                <dd>{{ data.phone }}</dd>
+
+                <dt>Описание проблемы</dt>
+                <dd>{{ data.issue }}</dd>
+
+            </dl>
+
+           <div class="profile-actions">
+
+    <a class="button" href="/tickets">
+        Все мои заявки
+    </a>
+
+    {% if ticket.status == "Выполнена" %}
+
+        <a class="button button-outline"
+           href="{{ url_for('reviews.create_review', ticket_id=ticket.id) }}">
+
+            Оценить работу
+
+        </a>
+
+    {% endif %}
+
+</div>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>
